@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>To-Do List</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: url('./todoimg.jpeg') no-repeat center center fixed;
+    background-size: cover;
+  }
+  .container {
+    max-width: 500px;
+    background-color: burlywood;
+    margin: 60px auto;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px 0px;
+  }
+  h1 {
+    text-align: center;
+    color: darkred;
+    text-shadow: 1px 0 2px brown;
+    margin-bottom: 20px;
+  }
+  #taskInput {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background-color: rgba(210, 105, 30, 0.35);
+    font-size: 16px;
+  }
+  
+  li{
+    background-color: #fff;
+    margin-bottom: 12px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  li.completed  {
+    text-decoration: line-through;
+    color: gray;
+  }
+  .remove-btn {
+    background-color: rgba(210, 105, 30, 0.35);
+    border: none;
+    color: black;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  .remove-btn:hover {
+    background-color: rgba(210, 105, 30, 0.7);
+  }
+  @media (max-width: 600px) {
+    .container {
+      width: 90%;
+      margin: 20px auto;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>To Do List</h1>
+    <input
+      type="text"
+      id="taskInput"
+      placeholder="Enter a new task and press Enter"
+      onchange="fun()"
+      
+    />
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = task.completed ? 'completed' : '';
+        
+        const span = document.createElement('span');
+        span.textContent = task.text;
+        span.style.cursor = "pointer";
+
+       
+        span.onclick = () => {
+          tasks[index].completed = !tasks[index].completed;
+          saveTasks();
+          renderTasks();
+        };
+
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Remove';
+        removeBtn.className = 'remove-btn';
+        removeBtn.onclick = () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        };
+
+        li.appendChild(span);
+        li.appendChild(removeBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+   
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    
+    function fun() {
+      
+        const text = taskInput.value.trim();
+        if (text) {
+          tasks.push({ text: text, completed: false });
+          saveTasks();
+          renderTasks();
+          taskInput.value = '';
+        }
+      
+    }
+
+    
+    renderTasks();
+  </script>
+</body>
+</html>
+
+
+
